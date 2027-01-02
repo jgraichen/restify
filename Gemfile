@@ -24,7 +24,7 @@ group :test do
 
   gem 'puma'
   gem 'rspec', '~> 3.0'
-  gem 'webmock'
+  gem 'webmock', '~> 6.0'
 
   gem 'opentelemetry-instrumentation-ethon'
   gem 'opentelemetry-sdk'

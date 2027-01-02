@@ -33,7 +33,7 @@ module Stub
       env.each_pair do |key, value|
         case key
           when /^HTTP_(.*)$/, /^(CONTENT_.*)$/
-            headers[Regexp.last_match(1)] = value
+            headers[Regexp.last_match(1).tr('_', '-')] = value
         end
       end
 
