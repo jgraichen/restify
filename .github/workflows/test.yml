@@ -18,6 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         ruby:
+          - "4.1"
           - "4.0"
           - "3.4"
           - "3.3"
@@ -28,7 +29,7 @@ jobs:
 
     env:
       BUNDLE_WITHOUT: development
-      ADAPTER: ${{ matrix.adapter }}
+      ADAPTER: "${{ matrix.adapter }}"
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,7 +37,7 @@ jobs:
           persist-credentials: false
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
-          ruby-version: ${{ matrix.ruby }}
+          ruby-version: "${{ matrix.ruby }}"
           bundler-cache: true
         env:
           BUNDLE_JOBS: 4
@@ -48,7 +49,7 @@ jobs:
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           fail_ci_if_error: true
-          token: ${{ secrets.CODECOV_TOKEN }}
+          token: "${{ secrets.CODECOV_TOKEN }}"
 
   rubocop:
     name: rubocop
@@ -63,7 +64,7 @@ jobs:
           persist-credentials: false
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
-          ruby-version: "4.0.10"
+          ruby-version: "4.1"
           bundler-cache: true
         env:
           BUNDLE_WITHOUT: development
