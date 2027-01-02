@@ -8,8 +8,12 @@ rescue LoadError => e
   )
 end
 
+warn '[restify] DEPRECATED: Restify::Adapter::Typhoeus will be removed in ' \
+     'Restify 4.0. Use the default Restify::Adapter::Ethon instead.'
+
 module Restify
   module Adapter
+    # @deprecated Will be removed in Restify 4.0. Use {Ethon} instead.
     class Typhoeus < Base
       include Logging
 

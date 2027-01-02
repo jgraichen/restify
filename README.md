@@ -14,7 +14,7 @@ Restify is build upon the following libraries:
 * [addressable](https://github.com/sporkmonger/addressable)
 * [ethon](https://github.com/typhoeus/ethon), using libcurl
 
-Restify uses libcurl via Ethon by default. The older [Typhoeus](https://github.com/typhoeus/typhoeus) adapter is still available. To use it, add `typhoeus` to your Gemfile and configure it:
+Restify uses libcurl via Ethon by default. The older [Typhoeus](https://github.com/typhoeus/typhoeus) adapter is deprecated and will be removed in Restify 4.0. Please [open an issue](https://github.com/jgraichen/restify/issues) if the Ethon adapter does not work for you. Until then, add `typhoeus` to your Gemfile and configure the adapter to keep using it:
 
 ```ruby
 Restify.adapter = Restify::Adapter::Typhoeus.new
@@ -37,7 +37,7 @@ Links are extracted from
 Add it to your Gemfile:
 
 ```ruby
-gem 'restify', '~> 2.1'
+gem 'restify', '~> 3.0'
 ```
 
 Or install it manually:
@@ -126,6 +126,17 @@ WebMock.enable!(except: %i[typhoeus])
 ```
 
 Keep it enabled if your application uses Typhoeus directly, too.
+
+## Upgrading from 2.x
+
+Restify 3.0 requires Ruby 3.3 or newer. See the [CHANGELOG](CHANGELOG.md) for all changes. Most applications only need to check the following:
+
+* **Adapter:** Requests use the new Ethon adapter by default, and `typhoeus` is not installed with Restify anymore. Add `typhoeus` to your Gemfile if your application uses it directly.
+* **WebMock:** Add `require 'restify/webmock'` to your test setup, see [Testing with WebMock](#testing-with-webmock). WebMock's Typhoeus integration does not intercept requests from the default adapter.
+* **Forking:** If libcurl is already used before forking, e.g. with preloaded applications, call `Ethon::Curl.allow_handles_after_fork!` in the child process.
+* **Invalid response bodies:** `#value!` does not raise a parser error, such as `JSON::ParserError`, anymore. A `Restify::ParseError` is raised when accessing the data of the resource instead.
+* **Logging:** The `logging` gem is not used anymore, and nothing is logged by default. Set a logger with `Restify.logger = Logger.new($stdout)`.
+* **Dependencies:** `activesupport`, `concurrent-ruby`, `hitimes`, `logging`, and `typhoeus` are not installed with Restify anymore. Add them to your Gemfile if your application relies on them.
 
 ## Contributing
 

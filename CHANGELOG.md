@@ -17,6 +17,51 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Breaks
 
+## 3.0.0 - (2027-01-02)
+
+---
+
+All changes since 2.1.0, including those from the release candidates. See [Upgrading from 2.x](https://github.com/jgraichen/restify#upgrading-from-2x) in the README.
+
+### New
+
+- Add `Restify::Adapter::Ethon` adapter directly using libcurl in a background event loop. The event loop runs in waiting threads if possible, to avoid slow handover between threads.
+- Add `restify/webmock` to intercept requests with WebMock for all adapters
+
+### Changes
+
+- Deprecate `Restify::Adapter::Typhoeus`. It will be removed in Restify 4.0.
+- Restrict requests and redirects to HTTP(S), as libcurl supports many more protocols such as `file://` or `gopher://`
+- Return resources without data for empty response bodies, even with a JSON or MessagePack content type (#31)
+- Perf: Avoid parsing/joining URIs when not necessary, e.g., for relations without variables or absolute URIs
+- Perf: Optimize parsing of data and relations
+- Perf: Replace `Concurrent::IVar` with a lightweight promise implementation
+- Remove `concurrent-ruby` and `hitimes` dependencies
+
+### Fixes
+
+- Use the effective URI after redirects for responses and relations
+- Encode response bodies using the charset from the `Content-Type` header
+- Raise the `ResponseError` for the status code, e.g. `NotFound`, instead of a `JSON::ParserError` for error responses with an empty or invalid JSON body (#31)
+- Only create relations from `*_url` fields with string values, e.g. not from numbers, objects, or arrays
+- Apply `Restify::Timeout.default_timeout` when waiting on a promise without an explicit timeout, instead of waiting forever
+- A timeout while waiting on a promise does not reject the promise anymore. Waiting again, e.g. with a longer timeout, continues where the last wait gave up.
+- Honor the timeout of all threads waiting on the same promise, not only of the thread running its `#then` blocks
+- Do not deadlock the Typhoeus adapter with `sync: true` when used from multiple threads
+- Do not set empty OpenTelemetry attributes for URIs without a port
+
+### Breaks
+
+- Raise minimum Ruby version to 3.3
+- Use `Restify::Adapter::Ethon` by default. With WebMock, require `restify/webmock`, as WebMock's Typhoeus integration does not apply anymore.
+- `typhoeus` is an optional dependency now. Add it to your Gemfile to use `Restify::Adapter::Typhoeus`.
+- Require Ethon 0.19. If libcurl was already used before forking, new requests in a forked child process require calling `Ethon::Curl.allow_handles_after_fork!` first.
+- Invalid response bodies do not raise from `#value!` anymore. The resource is returned, e.g. with relations from headers, and accessing its data raises a `Restify::ParseError` with the parser error as its cause (#31).
+- `Restify::Request#uri` is always parsed and returned as `Addressable::URI`
+- `Restify::Promise` does not inherit from `Concurrent::IVar` anymore
+- Remove `activesupport` dependency. `Restify.cache` defaults to `nil`, as the previous default cache did not cache anything (yet).
+- Remove `logging` dependency. Set a `Logger`-compatible logger with `Restify.logger = Logger.new(...)`, nothing is logged by default. Restify does not change `Ethon.logger` anymore.
+
 ## 3.0.0-rc4 - (2026-11-22)
 
 ---
